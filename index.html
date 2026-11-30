@@ -130,6 +130,25 @@ img{width:67px;height:67px;display:block;margin:0 0 12px;border-radius:12px}
     };
   }
 
+  // Update the original decrypted application in place. Its stored data uses the same keys.
+  const scheduledOperationChanges = [
+    ["  function weekStats(state, day) {\n","  function weekStats(state, day, through) {\n"],
+    ["      if(r.type!=='expense') continue;\n","      if(r.type!=='expense'||(through&&r.date>through)) continue;\n"],
+    [" const w=L.weekStats(state,selectedWeek),pct=w.limit?Math.min(100,100*w.remaining/w.limit):0;\n"," const w=L.weekStats(state,selectedWeek,today()),pct=w.limit?Math.min(100,100*w.remaining/w.limit):0;\n"],
+    [" return btn('editRecord',med(vault?{icon:r.account==='mine'?'chest':'pot',color:r.account==='mine'?'ochre':'lilac'}:c,19)+'\u003cspan class=\"row-main\">\u003cb>'+esc(name)+'\u003c/b>\u003csmall>'+esc(r.note||detail)+'\u003c/small>\u003c/span>\u003cspan class=\"row-date\">'+fmt(r.date,{day:'numeric',month:'short'})+'\u003c/span>\u003cstrong class=\"row-amount '+(L.sign(r)>0?'positive':'')+'\">'+(L.sign(r)>0?'+':'−')+rub(r.amount)+'\u003c/strong>','record-row','data-id=\"'+esc(r.id)+'\"');\n"," const description=(r.date>today()?'Запланировано · ':'')+(r.note||detail);\n return btn('editRecord',med(vault?{icon:r.account==='mine'?'chest':'pot',color:r.account==='mine'?'ochre':'lilac'}:c,19)+'\u003cspan class=\"row-main\">\u003cb>'+esc(name)+'\u003c/b>\u003csmall>'+esc(description)+'\u003c/small>\u003c/span>\u003cspan class=\"row-date\">'+fmt(r.date,{day:'numeric',month:'short'})+'\u003c/span>\u003cstrong class=\"row-amount '+(L.sign(r)>0?'positive':'')+'\">'+(L.sign(r)>0?'+':'−')+rub(r.amount)+'\u003c/strong>','record-row','data-id=\"'+esc(r.id)+'\"');\n"],
+    [" const d=today(),a=L.accountStats(state,d), recent=sorted(state.records).slice(0,5);\n"," const d=today(),a=L.accountStats(state,d), recent=sorted(state.records.filter(r=>r.date\u003c=d)).slice(0,5);\n"],
+    [" activeForm={kind:'record',id,type:r?.type||type,category:r?.category||cat,account:r?.account||acc,amount:amountText(r?.amount),date:r?.date||today(),note:r?.note||'',wallet:r?.wallet||false};\n"," const d=today(),defaultDate=page==='records'&&recordMonth>L.month(d)&&!L.isVault({type})?recordMonth+'-01':d;\n activeForm={kind:'record',id,type:r?.type||type,category:r?.category||cat,account:r?.account||acc,amount:amountText(r?.amount),date:r?.date||defaultDate,note:r?.note||'',wallet:r?.wallet||false};\n"],
+    [" dialog(m.id?'Изменить операцию':v?'Операция по вкладу':'Новая операция','\u003cform id=\"entryForm\">'+segmented(typeBar,m.type,'entryType')+field('Сумма, ₽',amountInput('amount',m.amount))+(v?field('Вклад',accountSelect(m.account)):field('Категория','\u003cselect name=\"category\" required>'+list.map(opt).join('')+'\u003c/select>'))+field('Дата','\u003cinput type=\"date\" name=\"date\" value=\"'+esc(m.date)+'\" min=\"2000-01-01\" max=\"'+today()+'\" required>')+field('Заметка \u003csmall>по желанию\u003c/small>','\u003cinput name=\"note\" maxlength=\"250\" placeholder=\"Добавить подробности\" value=\"'+esc(m.note)+'\">')+(v?'\u003clabel class=\"checkline\">\u003cinput type=\"checkbox\" name=\"wallet\" '+(m.wallet?'checked':'')+'>\u003cspan>'+(m.type==='deposit'?'Перевести из кошелька':'Перевести в кошелёк')+'\u003c/span>\u003c/label>\u003cp class=\"muted help\">Пополнение и снятие не влияют на недельный лимит.\u003c/p>':'')+footer('Сохранить',m.id?btn('deleteRecord',icon('trash',16)+'Удалить','danger-text'):'')+'\u003c/form>');\n"," const dateField=field('Дата','\u003cinput type=\"date\" name=\"date\" value=\"'+esc(m.date)+'\" min=\"2000-01-01\" max=\"'+(v?today():'2100-12-31')+'\" required>');\n dialog(m.id?'Изменить операцию':v?'Операция по вкладу':'Новая операция','\u003cform id=\"entryForm\">'+segmented(typeBar,m.type,'entryType')+field('Сумма, ₽',amountInput('amount',m.amount))+(v?field('Вклад',accountSelect(m.account)):field('Категория','\u003cselect name=\"category\" required>'+list.map(opt).join('')+'\u003c/select>'))+dateField+field('Заметка \u003csmall>по желанию\u003c/small>','\u003cinput name=\"note\" maxlength=\"250\" placeholder=\"Добавить подробности\" value=\"'+esc(m.note)+'\">')+(v?'\u003clabel class=\"checkline\">\u003cinput type=\"checkbox\" name=\"wallet\" '+(m.wallet?'checked':'')+'>\u003cspan>'+(m.type==='deposit'?'Перевести из кошелька':'Перевести в кошелёк')+'\u003c/span>\u003c/label>\u003cp class=\"muted help\">Пополнение и снятие не влияют на недельный лимит.\u003c/p>':'')+footer('Сохранить',m.id?btn('deleteRecord',icon('trash',16)+'Удалить','danger-text'):'')+'\u003c/form>');\n"],
+    ["function success(msg){closeDialog();render();toast(msg)}\n","function success(msg,destination){closeDialog();if(destination)go(destination);else render();toast(msg)}\n"],
+    ["     if(r.date>today())throw Error('Выберите сегодняшнюю или прошедшую дату.');\n     if(await commit(s=>{if(m.id){const i=s.records.findIndex(x=>x.id===m.id);if(i\u003c0)throw Error('Запись уже удалена.');s.records[i]=r}else s.records.push(r)}))success(m.id?'Изменения сохранены':'Операция добавлена');\n","     const scheduled=r.date>today();\n     if(vault&&scheduled)throw Error('Выберите сегодняшнюю или прошедшую дату.');\n     if(await commit(s=>{if(m.id){const i=s.records.findIndex(x=>x.id===m.id);if(i\u003c0)throw Error('Запись уже удалена.');s.records[i]=r}else s.records.push(r)})){\n       if(scheduled){\n         recordMonth=L.month(r.date);\n         recordType='all';\n         recordSearch='';\n         success(m.id?'Изменения сохранены':'Операция запланирована','records');\n       }else success(m.id?'Изменения сохранены':'Операция добавлена');\n     }\n"]
+  ];
+
+  function withScheduledOperations(source) {
+    if (!scheduledOperationChanges.every(([before]) => source.includes(before))) return source;
+    return scheduledOperationChanges.reduce(
+      (script, [before, after]) => script.replace(before, () => after), source);
+  }
+
   function renderApplication(bundle, ledgerKey) {
     document.querySelector('#lock-style').remove();
     const style = document.createElement('style');
@@ -139,7 +158,7 @@ img{width:67px;height:67px;display:block;margin:0 0 12px;border-radius:12px}
     const script = document.createElement('script');
     window.addEventListener('kazna:ready', captureIdle, {once:true});
     window.kaznaSession = {vault: makeVault(ledgerKey), pictures:bundle.pictures};
-    script.textContent = bundle.script;
+    script.textContent = withScheduledOperations(bundle.script);
     document.body.append(script);
   }
 
